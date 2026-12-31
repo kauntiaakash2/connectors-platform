@@ -278,7 +278,7 @@ async function bookingMails(admin: Admin, type: string, bookingId: string, calle
     case 'new_request':
       requireStatus('pending')
       return { key, mails: [{ to: mentor.email, subject: `New mentorship request from ${student.name}`,
-        html: page([`Hi ${M},`, `<strong>${S}</strong> has asked for a mentorship session with you.`, 'Please accept or decline within 48 hours.'],
+        html: page([`Hi ${M},`, `<strong>${S}</strong> has asked for a mentorship session with you.`, 'Please accept or decline within 14 days.'],
           { label: 'View the request', url: `${SITE_URL}/#mentor` }) }] }
     case 'request_accepted':
       requireStatus('accepted', 'time_confirmed')

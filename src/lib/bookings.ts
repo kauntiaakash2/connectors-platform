@@ -18,6 +18,8 @@ export function sendBookingEmail(type: BookingEmail, bookingId: string) {
  */
 export function needsOutcome(booking: any, asMentor: boolean, now = Date.now()): boolean {
   const start = sessionStart(booking.confirmed_date, booking.confirmed_time);
+  // Without the column the database has nowhere to keep the answer, so there is nothing to ask
+  if (booking.student_outcome === undefined && booking.mentor_outcome === undefined) return false;
   return booking.status === "time_confirmed"
     && !booking.needs_review
     && ["paid", "not_required"].includes(booking.payment_status)

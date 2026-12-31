@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ExternalLink, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "../../supabase";
+import { errorText } from "../../lib/compat";
 import { safeHttpsUrl } from "../../lib/links";
 
 const EMPTY = { id: "", title: "", url: "", speaker_name: "", description: "", is_published: true };
@@ -17,7 +18,7 @@ export const AdminResources: React.FC = () => {
 
   const load = async () => {
     const { data, error } = await supabase.from("resource_videos").select("*").order("created_at", { ascending: false });
-    if (error) setError(error.message);
+    if (error) setError(errorText(error));
     setVideos(data || []);
     setLoading(false);
   };
@@ -38,7 +39,7 @@ export const AdminResources: React.FC = () => {
       ? await supabase.from("resource_videos").update(row).eq("id", form.id)
       : await supabase.from("resource_videos").insert(row);
     setSaving(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setForm(null);
     load();
   };
@@ -46,7 +47,7 @@ export const AdminResources: React.FC = () => {
   const remove = async (id: string) => {
     const { error } = await supabase.from("resource_videos").delete().eq("id", id);
     setDeletingId(null);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     load();
   };
 

@@ -1,26 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown, Minus, Plus } from "lucide-react";
-import Lenis from "lenis";
-import { FeaturedMentors } from "../components/FeaturedMentors";
+import React, { useState } from "react";
+import { ArrowRight, BadgeCheck, BellOff, BookOpen, ChevronDown, CircleCheck, MessageSquare, Plus, ShieldCheck, Star, UsersRound, Video } from "lucide-react";
+import { FeaturedMentors, MentorPhoto, mentorPlace, useFeaturedMentors, type FeaturedMentor } from "../components/FeaturedMentors";
 import { Footer } from "../components/Footer";
-import { MotionTile } from "../components/MotionTile";
-import { OpeningReveal } from "../components/OpeningReveal";
-import { PlatformShowcase } from "../components/PlatformShowcase";
 import PricingSection from "../components/PricingSection";
 import { QuestionForm } from "../components/QuestionForm";
 import { FAQ_DATA } from "../lib/faqData";
 import { FREE_MODE } from "../lib/config";
-import brainBeads from "../assets/home/brain.bin?url";
-import brainStill from "../assets/home/brain.webp";
-import brainStillTall from "../assets/home/brain-tall.webp";
-import waterVideo from "../assets/home/water.mp4";
-import waterPoster from "../assets/home/water.webp";
-import stoneVideo from "../assets/home/stone.mp4";
-import stonePoster from "../assets/home/stone.webp";
-import figureGlass from "../assets/home/figure-glass.webp";
-import figureSequence from "../assets/home/figure-sequence.webp";
-import figureLight from "../assets/home/figure-light.webp";
-import figureSeated from "../assets/home/figure-seated.webp";
+import { toTitleCase } from "../lib/formatters";
 
 interface HomeProps {
   setActiveTab: (tab: string) => void;
@@ -29,236 +15,249 @@ interface HomeProps {
 const FIELDS = ["JEE", "NEET", "CUET", "CAT", "UPSC", "CLAT", "CA"];
 
 const REASONS = [
-  {
-    title: "Every mentor is checked",
-    text: "Our team reads each application and the proof behind it before a profile goes live.",
-    className: "bg-card lg:col-span-5 lg:min-h-[17.5rem]",
-  },
-  {
-    title: "It's just the two of you",
-    text: "Chat first, agree on a time, then meet on a private video call.",
-    className: "bg-card lg:col-span-3 lg:mt-[7.5rem]",
-  },
-  {
-    title: "Try before you commit",
-    text: "Many mentors offer a free first session, so you can find out if they're the right fit.",
-    className: "bg-black text-white lg:col-span-4 lg:mt-10 lg:min-h-[17.5rem]",
-  },
+  { icon: CircleCheck, title: "Verified by real people", text: "Our team reads each application and the proof behind it before a profile goes live. No bots, no fake profiles." },
+  { icon: UsersRound, title: "One-on-one, not one-to-many", text: "No crowded lectures and no generic advice. A private conversation with someone who understands your situation." },
+  { icon: ShieldCheck, title: "Try before you commit", text: "Read profiles, send a request and chat first. Many mentors offer a free first session, so you can find out if they fit." },
+];
+
+const FEATURES = [
+  { icon: Video, title: "Live 1-on-1 sessions", text: "Video calls with your mentor for doubts, exam strategy and honest answers. You agree on a time that works for both of you." },
+  { icon: MessageSquare, title: "Chat before you meet", text: "Tell your mentor what you need as soon as they accept, so the call starts with your question." },
+  { icon: BookOpen, title: "Resource Library", text: "Session recordings and videos picked by our team. Free to watch, whenever you like." },
 ];
 
 const PATHS = {
   student: {
     label: "I'm a student", action: "Find a mentor", tab: "find-mentor",
     steps: [
-      { where: "Mentors", title: "Choose", text: "Look through mentors and pick someone who has done what you're aiming for.", tags: "Exam · College · Skill" },
-      { where: "Chat", title: "Agree on a time", text: "Send a request, say what you need and settle on a time that works for both of you.", tags: "Request · Message · Confirm" },
-      { where: "Video call", title: "Meet", text: "Join from your dashboard and ask the things you couldn't find anywhere else.", tags: "One to one · Private" },
-      { where: "Dashboard", title: "Leave a rating", text: "Tell us how it went. Your rating helps the next student choose.", tags: "Confirm · Rate" },
+      { title: "Choose", text: "Look through mentors and pick someone who has done what you're aiming for." },
+      { title: "Agree on a time", text: "Send a request, say what you need and settle on a time that works for both of you." },
+      { title: "Meet", text: "Join from your dashboard and ask the things you couldn't find anywhere else." },
+      { title: "Leave a rating", text: "Tell us how it went. Your rating helps the next student choose." },
     ],
   },
   mentor: {
     label: "I'm a mentor", action: "Apply as a mentor", tab: "become-mentor",
     steps: [
-      { where: "Form", title: "Apply", text: "Tell us about your background and add proof of what you've done.", tags: "Profile · Documents" },
-      { where: "Email", title: "Get reviewed", text: "Our team checks your application and emails you the result.", tags: "Check · Decision" },
-      { where: "Dashboard", title: "Accept requests", text: "See who is asking and why, then take the ones you can help with.", tags: "Your topics · Your hours" },
-      { where: "Video call", title: "Start helping", text: "Meet the student, share what worked for you and build your rating.", tags: "One to one · Rated" },
+      { title: "Apply", text: "Tell us about your background and add proof of what you've done." },
+      { title: "Get reviewed", text: "Our team checks your application and emails you the result." },
+      { title: "Accept requests", text: "See who is asking and why, then take the ones you can help with." },
+      { title: "Start helping", text: "Meet the student, share what worked for you and build your rating." },
     ],
   },
 };
 
-const TOPICS = [
-  { title: "Competitive exams", text: "Study plans, mock tests and what to do when a subject won't click.", covers: "Preparation · Mock tests · Revision", ask: "How did you split your last three months?" },
-  { title: "Colleges and branches", text: "What a campus and a branch are really like, from people studying there.", covers: "Campus life · Branches · Admissions", ask: "Would you choose the same branch again?" },
-  { title: "Careers and skills", text: "Internships, first jobs, switching fields and starting something of your own.", covers: "Internships · First job · Startups", ask: "What got you your first interview?" },
-];
-
-const PRINCIPLES = [
-  { quote: "A profile goes live only after a person on our team has read the proof behind it.", title: "Checked by people", about: "How mentors join" },
-  { quote: "You talk to your mentor in chat before you meet, so the call starts with your question.", title: "No cold calls", about: "How sessions begin" },
-  { quote: "If something feels wrong, report it. We can restrict or remove an account.", title: "Safe to speak up", about: "How we look after you" },
+const PROMISES = [
+  { icon: CircleCheck, title: "Checked by people, not bots", text: "A profile goes live only after a person on our team has read the proof behind it." },
+  { icon: BellOff, title: "No cold calls", text: "You talk to your mentor in our chat before you meet. You decide who hears from you." },
+  { icon: ShieldCheck, title: "Safe to speak up", text: "If something feels wrong, report it. We can restrict or remove an account." },
 ];
 
 // "Is Connectors free?" says everything is free, so it only belongs next to free pricing
 const HOME_FAQ = FAQ_DATA.filter((item) => FREE_MODE || item.question !== "Is Connectors free?");
 
+const Heading: React.FC<{ label: string; title: string; text?: string; centered?: boolean }> = ({ label, title, text, centered }) => (
+  <div className={centered ? "text-center" : ""}>
+    <p className="label">{label}</p>
+    <h2 className="display-2 mt-3">{title}</h2>
+    {text && <p className={`lead mt-4 max-w-xl ${centered ? "mx-auto" : ""}`}>{text}</p>}
+  </div>
+);
+
+/** One of our real mentors, as the picture of the opening screen. */
+const HeroMentor: React.FC<{ mentor: FeaturedMentor; onOpen: () => void }> = ({ mentor, onOpen }) => {
+  const tags = [...new Set([mentor.exam_category, ...(mentor.areas_of_expertise || [])])].filter(Boolean).slice(0, 3);
+  return (
+    <div className="relative mx-auto w-full max-w-[420px]">
+      <button onClick={onOpen} className="tile block w-full p-6 pb-9 pt-8 text-left shadow-[0_20px_60px_rgba(6,78,59,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+        <span className="flex items-center gap-4">
+          <MentorPhoto mentor={mentor} className="h-16 w-16 rounded-full text-lg" />
+          <span className="min-w-0">
+            <span className="block font-display text-lg font-bold">{toTitleCase(mentor.full_name)}</span>
+            <span className="block text-sm text-muted">{mentorPlace(mentor)}</span>
+          </span>
+        </span>
+        <span className="mt-5 flex flex-wrap gap-2">
+          {tags.map((tag) => <span key={tag} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{tag}</span>)}
+        </span>
+        <span className="mt-5 flex items-center gap-2 text-sm text-muted">
+          {mentor.rating ? <><Star size={16} aria-hidden="true" className="fill-current text-primary" /><strong className="text-primary">{Number(mentor.rating).toFixed(1)}</strong><span className="sr-only">out of 5</span></> : null}
+          <span className="flex items-center gap-1 font-semibold text-primary">View profile <ArrowRight size={14} aria-hidden="true" /></span>
+        </span>
+      </button>
+      <span className="absolute -top-4 right-2 flex items-center gap-1.5 rounded-[12px] border border-line bg-card px-4 py-2.5 text-[0.8rem] font-semibold text-primary shadow-lg sm:-right-3"><BadgeCheck size={16} aria-hidden="true" /> Verified mentor</span>
+      <span className="absolute -bottom-5 left-2 rounded-[12px] bg-primary px-4 py-3 text-[0.8rem] font-semibold text-on-primary shadow-lg sm:-left-3">{FREE_MODE ? "Free for students" : "Free to browse"}</span>
+    </div>
+  );
+};
+
 export const Home: React.FC<HomeProps> = ({ setActiveTab }) => {
   const [side, setSide] = useState<keyof typeof PATHS>("student");
   const path = PATHS[side];
-
-  // Softens mouse-wheel scrolling so the opening zoom glides. Touch and trackpads keep their own feel.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ duration: 1.2, autoRaf: true, allowNestedScroll: true });
-    return () => lenis.destroy();
-  }, []);
+  const { mentors, total } = useFeaturedMentors();
+  const stats = [
+    total > 0 ? [String(total), total === 1 ? "Verified mentor" : "Verified mentors"] : ["1:1", "Private sessions"],
+    [String(FIELDS.length), "Exam categories"],
+    FREE_MODE ? ["Free", "For students"] : ["₹0", "To browse and ask"],
+  ];
 
   return (
-    <main className="relative -mt-[69px] overflow-x-clip bg-card">
-      <OpeningReveal word="connectors" question="Foggy about what's next?" beads={brainBeads} still={brainStill} stillTall={brainStillTall} />
-      {/* Room to scroll while the fog clears */}
-      <div className="h-lvh motion-reduce:hidden" />
-
-      <div className="relative z-10 mx-auto flex w-[95%] max-w-[1920px] flex-col gap-4 motion-reduce:-mt-[100lvh] lg:gap-8">
-        <section className="flex min-h-svh flex-col justify-end pb-8 pt-28 text-white lg:pb-10">
-          <h1 className="display-1 max-w-5xl [text-shadow:0_2px_28px_rgba(0,12,32,0.55)]"><span className="block">Find the right mentor.</span> <span className="block">Build the right path.</span></h1>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button onClick={() => setActiveTab("find-mentor")} className="btn-square bg-ink text-white hover:bg-black">Find a mentor</button>
-            <button onClick={() => setActiveTab("become-mentor")} className="btn-square bg-white text-ink hover:bg-paper">Become a mentor</button>
-          </div>
-        </section>
-
-        <section className="flex flex-col gap-5 bg-card px-4 py-7 text-fg sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:py-8">
-          <p className="label">Mentors for the path you're on</p>
-          <ul className="flex flex-wrap gap-x-7 gap-y-2 text-xl font-extrabold tracking-[-0.03em] text-fg/70">
-            {FIELDS.map((field) => <li key={field}>{field}</li>)}
-          </ul>
-        </section>
-
-        {/* Why */}
-        <section className="band bg-background text-fg">
-          <div className="grid gap-6 lg:grid-cols-12">
-            <p className="label lg:col-span-2">Why Connectors</p>
-            <h2 className="display-2 lg:col-span-9">Skip the brochure. Ask someone who lived it.</h2>
-          </div>
-          <div className="mt-10 grid items-start gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-6">
-            {REASONS.map((reason, i) => (
-              <div key={reason.title} className={`p-6 ${reason.className}`}>
-                <div className="flex items-start justify-between">
-                  <span className="text-[2.75rem] font-medium leading-none tracking-[-0.05em] tabular-nums">0{i + 1}</span>
-                  <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" />
-                </div>
-                <h3 className="mt-12 text-2xl font-medium leading-tight tracking-[-0.02em]">{reason.title}</h3>
-                <p className="mt-3 max-w-sm leading-relaxed opacity-75">{reason.text}</p>
-              </div>
-            ))}
-            <img src={figureGlass} alt="" loading="lazy" className="h-60 w-full object-cover lg:col-span-7 lg:h-[22.5rem]" />
-            <MotionTile video={waterVideo} poster={waterPoster} className="h-60 lg:col-span-5 lg:h-[22.5rem]" />
-          </div>
-        </section>
-
-        <PlatformShowcase setActiveTab={setActiveTab} />
-
-        <FeaturedMentors setActiveTab={setActiveTab} />
-
-        {/* How it works */}
-        <section id="how-it-works" className="band bg-card text-fg">
-          <p className="label">How it works</p>
-          <h2 className="display-2 mt-5 max-w-4xl">Four steps, whichever side you're on.</h2>
-          <div role="group" aria-label="Show the steps for" className="mt-8 inline-flex border border-fg">
-            {(Object.keys(PATHS) as (keyof typeof PATHS)[]).map((key) => (
-              <button key={key} aria-pressed={side === key} onClick={() => setSide(key)} className={`btn-square ${side === key ? "bg-fg text-on-fg" : "bg-card text-fg hover:bg-background"}`}>
-                {PATHS[key].label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-6">
-            <img src={figureSequence} alt="" loading="lazy" className="h-60 w-full object-cover md:h-full md:min-h-[21rem]" />
-            <ol className="contents">
-              {path.steps.map((step, i) => (
-                <li key={step.title} className="flex flex-col border border-line p-6 lg:min-h-[21rem]">
-                  <div className="flex items-start justify-between">
-                    <span aria-hidden="true" className="text-[2.75rem] font-medium leading-none tracking-[-0.05em] tabular-nums">0{i + 1}</span>
-                    <span className="label">{step.where}</span>
-                  </div>
-                  <h3 className="mt-8 text-2xl font-medium leading-tight tracking-[-0.02em]">{step.title}</h3>
-                  <p className="mb-8 mt-3 leading-relaxed text-fg/70">{step.text}</p>
-                  <p className="label mt-auto text-fg/70">{step.tags}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="flex items-end">
-              <button onClick={() => setActiveTab(path.tab)} className="btn-square bg-fg text-on-fg hover:bg-fg/80">{path.action}</button>
+    <main className="overflow-x-clip text-fg">
+      {/* Opening */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#ecfdf5] via-white to-[#d1fae5] px-6 pb-20 pt-14 dark:from-[#0f2a1f] dark:via-[#0a1f17] dark:to-[#064e3b] lg:pb-28 lg:pt-20">
+        <span aria-hidden="true" className="absolute -right-24 -top-24 h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.14),transparent_70%)]" />
+        <span aria-hidden="true" className="absolute -bottom-16 -left-16 h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,rgba(132,204,22,0.14),transparent_70%)]" />
+        <div className="band-inner relative grid items-center gap-16 lg:grid-cols-2">
+          <div className={mentors.length ? "" : "lg:col-span-2"}>
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-[0.8rem] font-semibold text-primary"><CircleCheck size={15} strokeWidth={2.5} aria-hidden="true" /> Every mentor is checked by our team</p>
+            <h1 className="display-1 mt-5"><span className="block">Real mentors.</span> <span className="text-brand-gradient block pb-1">Real guidance.</span> <span className="block">No guesswork.</span></h1>
+            <p className="lead mt-5 max-w-[480px] text-[1.15rem]">Connect one-on-one with verified college students and graduates who've been exactly where you are, for JEE, NEET, CUET and more.</p>
+            <div className="mt-8 flex flex-wrap gap-3.5">
+              <button onClick={() => setActiveTab("find-mentor")} className="btn-brand">Find a mentor <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>
+              <button onClick={() => setActiveTab("become-mentor")} className="btn-line">Become a mentor</button>
             </div>
+            <dl className="mt-10 flex gap-6 sm:gap-8">
+              {stats.map(([value, label]) => (
+                <div key={label} className="flex flex-col-reverse justify-end">
+                  <dt className="text-[0.8rem] font-medium text-muted">{label}</dt>
+                  <dd className="font-display text-[1.8rem] font-extrabold leading-tight text-primary">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </section>
+          {mentors[0] && <HeroMentor mentor={mentors[0]} onOpen={() => setActiveTab(`mentor-profile/${mentors[0].id}`)} />}
+        </div>
+      </section>
 
-        {/* Topics */}
-        <section className="band bg-ink text-white">
-          <p className="label">What to ask</p>
-          <h2 className="display-2 mt-5 max-w-4xl">Bring the question you can't search for.</h2>
-          <p className="mt-5 max-w-2xl text-lg leading-snug lg:text-xl">Pick one thing for a session, or start wide and let your mentor narrow it down.</p>
-          <ul className="group/rows mt-12 max-w-5xl border-b border-white/60 lg:mt-16">
-            {TOPICS.map((topic, i) => (
-              <li key={topic.title} className="grid gap-x-10 gap-y-4 border-t border-white/60 py-8 transition-opacity duration-300 lg:grid-cols-[4rem_1fr_1fr] [@media(hover:hover)]:opacity-60 [@media(hover:hover)]:hover:opacity-100">
-                <span aria-hidden="true" className="label pt-2">0{i + 1}</span>
-                <div>
-                  <h3 className="text-2xl font-medium tracking-[-0.02em]">{topic.title}</h3>
-                  <p className="mt-3 leading-relaxed">{topic.text}</p>
-                </div>
-                <div className="leading-relaxed">
-                  <p>{topic.covers}</p>
-                  <p className="mt-3">“{topic.ask}”</p>
-                </div>
+      {/* Exams */}
+      <section className="dark bg-ink px-6 py-12 text-center">
+        <p className="label">Mentors for the path you're on</p>
+        <ul className="mt-6 flex flex-wrap justify-center gap-3">
+          {FIELDS.map((field) => <li key={field} className="rounded-full border border-primary/20 bg-primary/10 px-6 py-2.5 font-display text-[0.95rem] font-bold text-[#6ee7b7]">{field}</li>)}
+        </ul>
+      </section>
+
+      {/* Why */}
+      <section className="band bg-card">
+        <div className="band-inner">
+          <Heading label="Why Connectors" title="Not algorithms. Real people who've done what you're doing." text="Our mentors have been through the same exams, the same pressure and the same doubts you're facing right now." />
+          <ul className="mt-12 grid gap-6 lg:grid-cols-3">
+            {REASONS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-[20px] border border-line bg-background px-7 py-9">
+                <span className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-primary/10 text-primary"><Icon size={28} aria-hidden="true" /></span>
+                <h3 className="mt-5 text-[1.15rem] font-bold">{title}</h3>
+                <p className="mt-2.5 text-[0.95rem] leading-[1.7] text-muted">{text}</p>
               </li>
             ))}
           </ul>
-          <img src={figureLight} alt="" loading="lazy" className="mt-12 h-64 w-full object-cover lg:mt-16 lg:h-[26rem]" />
-        </section>
+        </div>
+      </section>
 
-        <PricingSection setActiveTab={setActiveTab} />
+      {/* What you get */}
+      <section className="dark band relative overflow-hidden bg-gradient-to-b from-[#065f46] to-[#064e3b] text-fg">
+        <span aria-hidden="true" className="absolute right-0 top-0 h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,rgba(163,230,53,0.1),transparent_70%)]" />
+        <div className="band-inner relative">
+          <Heading label="On Connectors" title="Built around real conversations" text="What you need to get the right guidance, from live video sessions to recordings you can watch any time." />
+          <ul className="mt-12 grid gap-6 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-[20px] border border-white/10 bg-white/[0.06] px-7 py-9">
+                <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-primary/20 text-[#6ee7b7]"><Icon size={24} aria-hidden="true" /></span>
+                <h3 className="mt-5 text-[1.1rem] font-bold">{title}</h3>
+                <p className="mt-2.5 text-[0.95rem] leading-[1.7] text-soft">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* Principles */}
-        <section className="band bg-background text-fg">
-          <div className="grid items-start gap-6 lg:grid-cols-12">
-            <div className="lg:sticky lg:top-24 lg:col-span-4">
-              <p className="label">How we work</p>
-              <h2 className="display-2 mt-5">Good advice starts with trust.</h2>
-              <p className="mt-5 max-w-sm text-lg leading-snug lg:text-xl">Three things we hold to, for students and mentors alike.</p>
+      <FeaturedMentors mentors={mentors.slice(1).length ? mentors.slice(1) : mentors} setActiveTab={setActiveTab} />
+
+      {/* How it works */}
+      <section id="how-it-works" className="band bg-card">
+        <div className="band-inner">
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <Heading label="How it works" title="Four steps, whichever side you're on" />
+            <div role="group" aria-label="Show the steps for" className="inline-flex shrink-0 rounded-[12px] bg-raised p-1">
+              {(Object.keys(PATHS) as (keyof typeof PATHS)[]).map((key) => (
+                <button key={key} aria-pressed={side === key} onClick={() => setSide(key)} className={`rounded-[9px] px-5 py-2.5 text-sm font-bold ${side === key ? "bg-primary text-on-primary" : "text-muted hover:text-fg"}`}>{PATHS[key].label}</button>
+              ))}
             </div>
-            <MotionTile video={stoneVideo} poster={stonePoster} className="h-72 lg:sticky lg:top-24 lg:col-span-3 lg:h-[26rem]" />
-            <ul className="grid gap-4 lg:col-span-5 lg:gap-6">
-              {PRINCIPLES.map((item) => (
-                <li key={item.title} className="border border-line bg-card p-7">
-                  <p className="label">Our promise</p>
-                  <p className="mt-10 text-2xl font-medium leading-tight tracking-[-0.02em]">{item.quote}</p>
-                  <p className="mt-10 text-sm font-medium">{item.title}</p>
-                  <p className="mt-1 text-sm text-fg/70">{item.about}</p>
+          </div>
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {path.steps.map((step, i) => (
+              <li key={step.title}>
+                <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-primary/10 font-display text-lg font-extrabold text-primary">{i + 1}</span>
+                <h3 className="mt-4 text-[1.1rem] font-bold">{step.title}</h3>
+                <p className="mt-2 text-[0.95rem] leading-[1.7] text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <button onClick={() => setActiveTab(path.tab)} className="btn-brand mt-12">{path.action}</button>
+        </div>
+      </section>
+
+      <PricingSection setActiveTab={setActiveTab} />
+
+      {/* Promise */}
+      <section className="band bg-[#ecfdf5] dark:bg-background">
+        <div className="band-inner grid items-center gap-14 lg:grid-cols-2">
+          <div>
+            <Heading label="Our promise" title="Good advice starts with trust" text="So you can focus on what matters: finding the right mentor and getting real guidance." />
+            <ul className="mt-8 space-y-5">
+              {PROMISES.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#a7f3d0] text-[#047857]"><Icon size={22} aria-hidden="true" /></span>
+                  <div>
+                    <h3 className="font-bold">{title}</h3>
+                    <p className="mt-1 text-[0.95rem] leading-relaxed text-muted">{text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="band relative bg-ink text-white">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
-            <div className="flex flex-col lg:col-span-4">
-              <p className="label">Questions, answered</p>
-              <h2 className="display-2 mt-5">Good to know before you start.</h2>
-              <p className="mt-5 max-w-sm text-lg leading-snug lg:text-xl">Something else on your mind? Send it to us below.</p>
-              <span aria-hidden="true" className="mt-auto hidden pt-16 text-[12rem] font-medium leading-[0.8] tracking-[-0.06em] text-white/30 lg:block">0{HOME_FAQ.length}</span>
-            </div>
-            <div className="self-start bg-card p-2 text-fg sm:p-4 lg:col-span-8">
-              {HOME_FAQ.map((item) => (
-                <details key={item.id} className="group border-t border-line first:border-t-0">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-4 py-6 text-xl font-medium leading-snug tracking-[-0.02em] transition-colors hover:bg-fg hover:text-on-fg sm:text-2xl [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <Plus size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 group-open:hidden" />
-                    <Minus size={20} strokeWidth={1.5} aria-hidden="true" className="hidden shrink-0 group-open:block" />
-                  </summary>
-                  <p className="max-w-2xl px-4 pb-7 pt-1 leading-relaxed text-fg/75">{item.answer}</p>
-                </details>
-              ))}
-            </div>
+          <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#a7f3d0] via-[#6ee7b7] to-[#34d399] lg:flex">
+            <span className="absolute -right-10 -top-10 h-52 w-52 rounded-full bg-white/20 blur-2xl" />
+            <ShieldCheck size={170} strokeWidth={1} className="text-white/70" />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Question */}
-        <section className="band bg-background text-fg">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-4">
-              <img src={figureSeated} alt="" loading="lazy" className="h-60 w-full object-cover lg:h-[18.75rem]" />
-              <p className="label mt-6">Ask us</p>
-              <h2 className="display-2 mt-5">Not sure who to talk to?</h2>
-              <p className="mt-5 max-w-sm text-lg leading-snug lg:text-xl">Tell us where you are and where you want to get to. We'll read it and write back.</p>
-            </div>
-            <QuestionForm className="lg:col-span-8 lg:p-8" icon={<ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" />} />
+      {/* FAQ */}
+      <section id="faq" className="band bg-card">
+        <div className="mx-auto max-w-[760px]">
+          <Heading centered label="FAQ" title="Good to know before you start" />
+          <div className="mt-12 space-y-3">
+            {HOME_FAQ.map((item) => (
+              <details key={item.id} className="group rounded-[12px] border border-line bg-background">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] px-6 py-[18px] font-semibold hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <Plus size={20} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-primary transition-transform group-open:rotate-45 motion-reduce:transition-none" />
+                </summary>
+                <p className="px-6 pb-5 text-[0.95rem] leading-[1.7] text-muted">{item.answer}</p>
+              </details>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <Footer setActiveTab={setActiveTab} callToAction />
-      </div>
+      {/* Question */}
+      <section className="dark band bg-gradient-to-b from-[#0a1f17] to-[#0f2a1f] text-fg">
+        <div className="mx-auto max-w-[680px]">
+          <Heading centered label="Ask us" title="Not sure who to talk to?" text="Tell us where you are and where you want to get to. We'll read it and write back." />
+          <QuestionForm className="mt-9" icon={<ChevronDown size={18} aria-hidden="true" />} />
+        </div>
+      </section>
+
+      {/* Become a mentor */}
+      <section className="band relative overflow-hidden bg-gradient-to-br from-[#d1fae5] via-[#a7f3d0] to-[#d1fae5] text-center text-[#064e3b]">
+        <div className="mx-auto max-w-[680px]">
+          <h2 className="display-2">Someone is standing where you stood. Show them the way.</h2>
+          <p className="mt-4 text-[1.05rem] leading-[1.7] text-[#065f46]">You've cleared the exam, earned the seat and done the hard work. Now you can help the next batch get there too, and earn while you do it.</p>
+          <button onClick={() => setActiveTab("become-mentor")} className="btn-brand mt-8 !bg-[#065f46] !text-white">Become a mentor <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>
+        </div>
+      </section>
+
+      <Footer setActiveTab={setActiveTab} />
     </main>
   );
 };

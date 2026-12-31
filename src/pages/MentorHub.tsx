@@ -5,7 +5,7 @@ import { EmptyState, PageShell, Panel } from "../components/PageShell";
 import { BookingStatus, NextSteps, isExpired, type NextStep } from "../components/BookingParts";
 import { KIND_LABEL, ProposalForm, type ProposalKind } from "../components/ProposalForm";
 import { needsOutcome, sendBookingEmail } from "../lib/bookings";
-import { isNotThereYet, queryBookings } from "../lib/compat";
+import { errorText, isNotThereYet, queryBookings } from "../lib/compat";
 import { formatDateTime, formatSlot, sessionEnd } from "../lib/schedule";
 
 const PROPOSAL_STATE: Record<string, { label: string; tone: string }> = {
@@ -63,13 +63,15 @@ export const MentorHub: React.FC<{ setActiveTab: (tab: string) => void }> = ({ s
     setNotice("");
     const { error } = await action();
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     done?.();
     load();
   };
 
   const answer = (id: string, status: "accepted" | "declined") => run(
-    () => supabase.from("booking_requests").update({ status }).eq("id", id),
+    () => supabase.from("booking_requests").update({ status }).eq("id", id).select("id")
+      // No row back means that nothing was saved
+      .then(({ data, error }) => ({ error: error || (data?.length ? null : { message: "Your answer was not saved. Please reload the page and try again." }) })),
     () => sendBookingEmail(status === "accepted" ? "request_accepted" : "request_declined", id),
   );
 

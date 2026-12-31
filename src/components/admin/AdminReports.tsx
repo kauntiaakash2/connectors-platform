@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { supabase } from "../../supabase";
-import { adminBookings } from "../../lib/compat";
+import { adminBookings, errorText } from "../../lib/compat";
 import { formatDateTime } from "../../lib/schedule";
 
 const STATES = { open: "Open", reviewing: "Reviewing", resolved_refunded: "Resolved, refunded", resolved_no_refund: "Resolved, no refund" };
@@ -30,7 +30,7 @@ export const AdminReports: React.FC<{ onChange: () => void }> = ({ onChange }) =
   const setStatus = async (id: string, status: string) => {
     setError("");
     const { error } = await supabase.from("session_reports").update({ status }).eq("id", id);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setReports((all) => all.map((r) => (r.id === id ? { ...r, status } : r)));
     onChange();
   };

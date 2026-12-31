@@ -4,13 +4,11 @@ import { SUPPORT_EMAIL } from "../lib/legal";
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;
-  /** Adds the closing invitation above the links, for the landing page */
-  callToAction?: boolean;
 }
 
 const FEEDBACK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdBPsSL8NW7jvUWrzpD9-BSDsOLNjLKucc9Z5fTUDmUbkl6oA/viewform";
 
-export const Footer: React.FC<FooterProps> = ({ setActiveTab, callToAction = false }) => {
+export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -38,33 +36,25 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, callToAction = fal
 
   return (
     <>
-      <footer className="w-full bg-card text-fg">
-        {callToAction && (
-          <div className="px-4 pt-20 sm:px-8 lg:pt-24">
-            <p className="label">Been through it already?</p>
-            <h2 className="display-2 mt-7 max-w-5xl">Someone is standing where you stood. Show them the way.</h2>
-            <button onClick={() => setActiveTab("become-mentor")} className="btn-square mt-7 bg-fg text-on-fg hover:bg-fg/80">
-              Become a mentor
-            </button>
-          </div>
-        )}
-        <div className={`px-4 pb-8 sm:px-8 ${callToAction ? "pt-16 lg:pt-20" : "pt-8"}`}>
-          <div className={`flex flex-col justify-between gap-5 text-sm lg:flex-row lg:items-center ${callToAction ? "border-t border-line pt-7" : ""}`}>
-            <p className="text-fg/70">© 2026 Connectors. Built for students chasing their next big goal.</p>
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 font-medium">
+      <footer className="dark w-full border-t border-line bg-background px-6 pb-8 pt-12 text-fg">
+        <div className="band-inner">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <p className="font-display text-[1.1rem] font-extrabold text-primary">connectors.</p>
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
               {[["Find mentors", "find-mentor"], ["Become a mentor", "become-mentor"], ["FAQ", "faq"], ["Terms", "terms"]].map(([label, tab]) => (
                 <li key={tab}>
-                  <button onClick={() => setActiveTab(tab)} className="underline-offset-4 hover:underline">{label}</button>
+                  <button onClick={() => setActiveTab(tab)} className="hover:text-primary">{label}</button>
                 </li>
               ))}
               <li>
-                <a href={FEEDBACK_FORM} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Share feedback</a>
+                <a href={FEEDBACK_FORM} target="_blank" rel="noopener noreferrer" className="hover:text-primary">Share feedback</a>
               </li>
               <li>
-                <button type="button" onClick={() => setContactModalOpen(true)} className="underline-offset-4 hover:underline">Contact us</button>
+                <button type="button" onClick={() => setContactModalOpen(true)} className="hover:text-primary">Contact us</button>
               </li>
             </ul>
           </div>
+          <p className="mt-6 border-t border-line pt-6 text-center text-xs text-faint">© 2026 Connectors. Built for students, by students.</p>
         </div>
       </footer>
 

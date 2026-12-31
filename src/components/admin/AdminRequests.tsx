@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { supabase } from "../../supabase";
-import { adminBookings } from "../../lib/compat";
+import { adminBookings, errorText } from "../../lib/compat";
 import {
   MessageSquare,
   Clock,
@@ -149,7 +149,7 @@ export const AdminRequests: React.FC<{ onChanged: () => void }> = ({ onChanged }
     const { error } = await supabase.rpc("admin_resolve_booking", { p_id: pendingResolution.id, p_resolution: pendingResolution.resolution });
     setResolvingId(null);
     setPendingResolution(null);
-    if (error) return setErrorMsg(error.message);
+    if (error) return setErrorMsg(errorText(error));
     onChanged();
     fetchRequests();
   };

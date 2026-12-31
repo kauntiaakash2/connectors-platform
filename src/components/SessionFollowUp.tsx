@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { CheckCircle2, Loader2, Star, XCircle } from "lucide-react";
 import { supabase } from "../supabase";
 import { needsOutcome } from "../lib/bookings";
+import { errorText, rateSession } from "../lib/compat";
 import { sessionEnd } from "../lib/schedule";
 
 interface SessionFollowUpProps {
@@ -36,7 +37,7 @@ export const SessionFollowUp: React.FC<SessionFollowUpProps> = ({ booking, isMen
     setError("");
     const { data, error } = await supabase.rpc("confirm_session_outcome", { p_booking_id: booking.id, p_happened: happened });
     setSaving(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     onChange({ status: data, [isMentor ? "mentor_outcome" : "student_outcome"]: happened ? "happened" : "not_happened" });
   };
 
@@ -44,11 +45,9 @@ export const SessionFollowUp: React.FC<SessionFollowUpProps> = ({ booking, isMen
     e.preventDefault();
     setSaving(true);
     setError("");
-    const { data, error } = await supabase.rpc("submit_session_rating", {
-      p_booking_id: booking.id, p_rating: stars, p_review: review.trim() || null,
-    });
+    const { data, error } = await rateSession(booking, stars, review.trim() || null);
     setSaving(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     onChange({ status: data, student_outcome: "happened" }, stars);
   };
 

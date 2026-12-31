@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { supabase } from "../../supabase";
-import { adminBookings } from "../../lib/compat";
+import { adminBookings, errorText, isNotThereYet } from "../../lib/compat";
 import type { AdminBookingRequest } from "./AdminRequests";
 
 interface InactiveMentor {
@@ -28,6 +28,7 @@ export const AdminCleanup: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [outdated, setOutdated] = useState(false);
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
@@ -35,7 +36,8 @@ export const AdminCleanup: React.FC = () => {
       adminBookings(),
       supabase.rpc("admin_list_inactive_mentors", { p_days: days }),
     ]);
-    if (b.error || m.error) setError((b.error || m.error)!.message);
+    setOutdated(isNotThereYet(m.error));
+    if (b.error || m.error) setError(errorText(b.error || m.error));
     setBookings(((b.data as AdminBookingRequest[]) || []).filter((row) => row.removable));
     setMentors((m.data as InactiveMentor[]) || []);
     setLoading(false);
@@ -51,13 +53,19 @@ export const AdminCleanup: React.FC = () => {
     });
   };
 
+  const askToRemove = (ids: string[]) => {
+    setNotice("");
+    setSelected(new Set(ids));
+    setConfirming(true);
+  };
+
   const remove = async () => {
     setBusy(true);
     setError("");
     const { data, error } = await supabase.rpc("admin_remove_bookings", { p_ids: [...selected] });
     setBusy(false);
     setConfirming(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setNotice(`${data} ${data === 1 ? "record" : "records"} removed.`);
     setSelected(new Set());
     load();
@@ -68,12 +76,14 @@ export const AdminCleanup: React.FC = () => {
     setError("");
     const { error } = await supabase.rpc("admin_set_mentor_archived", { p_mentor_id: mentor.mentor_id, p_archived: archived });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setNotice(archived ? `${mentor.full_name} is hidden from students.` : `${mentor.full_name} is visible to students again.`);
     load();
   };
 
   if (loading) return <div className="py-16 flex justify-center"><Loader2 className="animate-spin text-fg" /></div>;
+  // Without the database update nothing is known about old records, and "nothing to clean up" would be wrong
+  if (outdated) return <p role="alert" className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-fg">{error}</p>;
   const allSelected = bookings.length > 0 && selected.size === bookings.length;
 
   return (
@@ -87,15 +97,16 @@ export const AdminCleanup: React.FC = () => {
             <h2 id="old-sessions" className="text-lg font-bold text-fg">Old unfinished sessions ({bookings.length})</h2>
             <p className="text-sm text-muted">Anything with a payment, a rating or a report is never listed here.</p>
           </div>
-          {selected.size > 0 && (confirming ? (
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-fg">Remove {selected.size} with their chats? This can't be undone.</span>
-              <button disabled={busy} onClick={remove} className="px-4 py-2 rounded-xl text-xs font-bold bg-red-500 text-white disabled:opacity-50">Remove</button>
+          {bookings.length > 0 && (confirming ? (
+            <div className="flex flex-wrap items-center gap-2" role="alert">
+              <span className="text-sm text-fg">Remove {selected.size} {selected.size === 1 ? "record" : "records"} with their chats? This can't be undone.</span>
+              <button disabled={busy} onClick={remove} className="px-4 py-2 rounded-xl text-xs font-bold bg-red-500 text-white disabled:opacity-50">Yes, remove</button>
               <button onClick={() => setConfirming(false)} className="px-3 py-2 text-xs font-bold text-muted">Cancel</button>
             </div>
           ) : (
-            <button onClick={() => setConfirming(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/30">
-              <Trash2 size={14} /> Remove selected ({selected.size})
+            <button onClick={() => askToRemove(selected.size ? [...selected] : bookings.map((b) => b.id))}
+              className="flex shrink-0 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/30">
+              <Trash2 size={14} /> {selected.size ? `Remove selected (${selected.size})` : `Clean up all (${bookings.length})`}
             </button>
           ))}
         </div>
@@ -108,7 +119,7 @@ export const AdminCleanup: React.FC = () => {
                 <tr>
                   <th className="p-4 w-10"><input type="checkbox" aria-label="Select all" checked={allSelected}
                     onChange={() => { setConfirming(false); setSelected(allSelected ? new Set() : new Set(bookings.map((b) => b.id))); }} /></th>
-                  <th className="p-4">Student</th><th className="p-4">Mentor</th><th className="p-4">Why it's here</th><th className="p-4">Requested</th>
+                  <th className="p-4">Student</th><th className="p-4">Mentor</th><th className="p-4">Why it's here</th><th className="p-4">Requested</th><th className="p-4"><span className="sr-only">Remove</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-fg/5">
@@ -119,6 +130,10 @@ export const AdminCleanup: React.FC = () => {
                     <td className="p-4 text-fg">{b.mentor_name || "Unknown"}</td>
                     <td className="p-4 text-muted">{WHY[b.status] || b.status}</td>
                     <td className="p-4 text-muted whitespace-nowrap">{day(b.created_at)}</td>
+                    <td className="p-4 text-right">
+                      <button onClick={() => askToRemove([b.id])} aria-label={`Remove request from ${b.student_name || "Student"}`}
+                        className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400">Remove</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

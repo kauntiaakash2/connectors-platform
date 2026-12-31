@@ -3,13 +3,18 @@ import { supabase } from "../supabase";
 /**
  * Reads that also work on a database which has not had the files in supabase/migrations/ yet.
  * The older way is only tried when the database says that a column, function or table does not exist,
- * so it is never used once the migrations have run. Nothing here changes data, and the
- * database still decides what each person may read.
+ * so it is never used once the migrations have run. The database still decides what each
+ * person may read, and whether they may leave a rating.
  */
 interface Result { data: any; error: any; count?: number | null }
 
 const NOT_THERE_YET = ["42703", "PGRST202", "PGRST204", "PGRST205", "42P01", "42883"];
 export const isNotThereYet = (error: any) => NOT_THERE_YET.includes(error?.code);
+
+/** What to show when a request fails. A missing function or table means nothing to the people using the site. */
+export const errorText = (error: any): string => isNotThereYet(error)
+  ? "This does not work yet because the database has not been updated. An admin has to run the database update first."
+  : error?.message || "Something went wrong. Please try again.";
 
 export async function withFallback(now: PromiseLike<Result>, before: () => PromiseLike<Result>): Promise<Result> {
   const result = await now;
@@ -27,6 +32,15 @@ export const queryBookings = (query: (columns: string) => PromiseLike<Result>) =
 /** A query on mentors_public or mentors that uses is_archived. Without that column there are no hidden mentors. */
 export const queryMentors = (query: (hasArchived: boolean) => PromiseLike<Result>) =>
   withFallback(query(true), () => query(false));
+
+/** Stars for a session. An older database takes them for completed sessions only. Returns the booking's status. */
+export const rateSession = (booking: any, rating: number, review: string | null) =>
+  withFallback(supabase.rpc("submit_session_rating", { p_booking_id: booking.id, p_rating: rating, p_review: review }), async () => {
+    const { error } = await supabase.from("session_ratings").insert({
+      booking_request_id: booking.id, mentor_id: booking.mentor_id, rated_by: booking.student_id, rating, review,
+    });
+    return { data: error ? null : booking.status, error };
+  });
 
 const tally = (rows: any[] | null, key: (row: any) => string) => {
   const counts = new Map<string, any>();

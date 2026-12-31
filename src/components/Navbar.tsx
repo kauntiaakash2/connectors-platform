@@ -205,11 +205,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-    <nav className={`sticky top-0 z-50 w-full border-b border-line bg-card text-fg transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${hidden && !mobileMenuOpen && !profileOpen ? "-translate-y-full" : ""}`}>
+    <nav className={`sticky top-0 z-50 w-full border-b border-line bg-card/95 text-fg backdrop-blur-md transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${hidden && !mobileMenuOpen && !profileOpen ? "-translate-y-full" : ""}`}>
       <div className="flex h-[68px] w-full items-center justify-between px-4 sm:px-6">
         {/* Logo */}
-        <button onClick={() => setActiveTab("home")} aria-label="Connectors home" className="text-xl font-black tracking-[-0.05em]">
-          connectors
+        <button onClick={() => setActiveTab("home")} aria-label="Connectors home" className="font-display text-[1.35rem] font-extrabold tracking-[-0.03em] text-primary">
+          connectors<span aria-hidden="true" className="text-green-400">.</span>
         </button>
 
         {/* Desktop Navigation Links */}
@@ -221,7 +221,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={link.id}
                 onClick={() => setActiveTab(link.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex items-center gap-1.5 whitespace-nowrap py-2 text-xs font-medium uppercase tracking-[0.08em] underline-offset-8 decoration-2 hover:underline ${isActive ? "underline" : ""}`}
+                className={`flex items-center gap-1.5 whitespace-nowrap py-2 text-sm font-medium transition-colors hover:text-primary ${isActive ? "text-primary" : "text-muted"}`}
               >
                 <span>{link.label}</span>
                 {link.id === "mentor" && pendingRequestsCount > 0 && (
@@ -252,10 +252,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
-                className="group flex items-center gap-2 border border-line py-1 pl-1 pr-3 hover:border-fg"
+                className="group flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 hover:border-primary"
               >
                 {/* Avatar circle */}
-                <div className="relative flex h-8 w-8 items-center justify-center bg-fg text-sm font-semibold text-on-fg">
+                <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary">
                   {avatarLetter}
                   {unreadCount > 0 && (
                     <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-card flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
@@ -276,10 +276,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Dropdown */}
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-60 border border-fg bg-card overflow-hidden z-50 animate-fade-in">
+                <div className="absolute right-0 mt-2 w-60 rounded-[12px] border border-line bg-card shadow-xl overflow-hidden z-50 animate-fade-in">
                   {/* User info header */}
                   <div className="px-4 py-3 border-b border-line">
-                    <p className="label text-fg/70">
+                    <p className="text-xs text-muted">
                       Signed in as
                     </p>
                     <p className="text-sm font-semibold text-fg truncate mt-0.5">
@@ -342,7 +342,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div className="border-t border-line py-1.5">
                     <button
                       onClick={handleSignOut}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors duration-150 text-left"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-500/10 transition-colors duration-150 text-left"
                     >
                       <LogOut size={15} />
                       Sign Out
@@ -354,10 +354,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             /* ---- Unauthenticated: Login / Sign-up ---- */
             <>
-              <button onClick={() => setActiveTab("auth")} className="hidden px-2 py-2 text-xs font-medium uppercase tracking-[0.08em] underline-offset-8 decoration-2 hover:underline lg:block">
+              <button onClick={() => setActiveTab("auth")} className="hidden px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-primary lg:block">
                 Login
               </button>
-              <button onClick={() => setActiveTab("auth")} className="btn-square hidden min-h-11 bg-fg py-2 text-on-fg hover:bg-fg/80 lg:inline-flex">
+              <button onClick={() => setActiveTab("auth")} className="btn-brand hidden !min-h-0 !px-5 !py-2 text-sm lg:!inline-flex">
                 Sign up
               </button>
             </>
@@ -366,7 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-10 w-10 items-center justify-center bg-fg text-on-fg lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary text-on-primary lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -388,7 +388,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setActiveTab(link.id);
                 }}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex items-center justify-between py-2 text-left text-3xl font-medium tracking-[-0.04em] ${isActive ? "underline decoration-2 underline-offset-4" : ""}`}
+                className={`flex items-center justify-between py-2 text-left font-display text-xl font-bold tracking-[-0.02em] ${isActive ? "text-primary" : ""}`}
               >
                 <span>{link.label}</span>
                 {link.id === "mentor" && pendingRequestsCount > 0 && (
@@ -406,8 +406,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             {user ? (
               <>
                 {/* Mobile: user info */}
-                <div className="flex items-center gap-3 px-3 py-2.5 border border-line">
-                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center bg-fg text-sm font-semibold text-on-fg">
+                <div className="flex items-center gap-3 px-3 py-2.5 rounded-[12px] border border-line">
+                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary">
                     {avatarLetter}
                   </div>
                   <div className="min-w-0">
@@ -418,7 +418,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={handleSignOut}
-                  className="btn-square w-full gap-2 bg-red-50 text-red-700 hover:bg-red-100"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-red-500/10 font-bold text-red-500"
                 >
                   <LogOut size={16} /> Sign Out
                 </button>
@@ -430,7 +430,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setActiveTab("auth");
                     setMobileMenuOpen(false);
                   }}
-                  className="btn-square w-full border border-fg hover:bg-background"
+                  className="btn-line w-full"
                 >
                   Login
                 </button>
@@ -439,7 +439,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setActiveTab("auth");
                     setMobileMenuOpen(false);
                   }}
-                  className="btn-square w-full bg-fg text-on-fg hover:bg-fg/80"
+                  className="btn-brand w-full"
                 >
                   Sign up
                 </button>

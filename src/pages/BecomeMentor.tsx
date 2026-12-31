@@ -1284,7 +1284,6 @@ export const BecomeMentor: React.FC = () => {
                           label="Profile Photo"
                           accept="image/jpeg, image/png, image/webp"
                           maxSizeMB={5}
-                          capture="user"
                           bucket="profile-photos"
                           value={field.value}
                           error={errors.profilePhotoUrl?.message}

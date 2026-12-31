@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Archive, ArchiveRestore, Check, ChevronDown, ExternalLink, Loader2, RefreshCw, Search, X } from "lucide-react";
 import { supabase } from "../../supabase";
+import { errorText } from "../../lib/compat";
 import { getSignedUrl } from "../../lib/storage";
 import { safeHttpsUrl } from "../../lib/links";
 import { getInitials } from "../../lib/formatters";
@@ -66,7 +67,7 @@ export const AdminMentorApplications: React.FC<{ onChanged: () => void }> = ({ o
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase.from("mentors").select("*").order("created_at", { ascending: false });
-    if (error) setError(error.message);
+    if (error) setError(errorText(error));
     setMentors(data || []);
     setLoading(false);
   }, []);
@@ -78,7 +79,7 @@ export const AdminMentorApplications: React.FC<{ onChanged: () => void }> = ({ o
     setNotice("");
     const { error } = await call();
     setBusyId(null);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setNotice(message);
     setRejectingId(null);
     setReason("");

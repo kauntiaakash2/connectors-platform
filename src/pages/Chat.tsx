@@ -5,7 +5,7 @@ import { FREE_MODE, FREE_MODE_DURATIONS } from "../lib/config";
 import { isPaidMentor } from "../lib/mentorPricing";
 import { sendBookingEmail } from "../lib/bookings";
 import { queryBookings } from "../lib/compat";
-import { formatDateTime, formatSlot, googleCalendarUrl, scheduleProblem, sessionStart, todayIST } from "../lib/schedule";
+import { formatDateTime, formatSlot, googleCalendarUrl, scheduleProblem, sessionStart, todayIST, sessionEnd } from "../lib/schedule";
 import { safeHttpsUrl } from "../lib/links";
 import { SessionFollowUp } from "../components/SessionFollowUp";
 
@@ -143,7 +143,7 @@ export const Chat: React.FC<ChatProps> = ({ id, setActiveTab }) => {
       markMessagesAsRead(currentMsgs, user.id);
 
       // Realtime subscription
-      const channelTopic = `chat_${id}_${Date.now()}`;
+      const channelTopic = `chat_${id}_${Math.random().toString(36).slice(2)}`;
       const channel = supabase
         .channel(channelTopic)
         .on(
@@ -516,6 +516,9 @@ export const Chat: React.FC<ChatProps> = ({ id, setActiveTab }) => {
   const isClosed = ["completed", "declined", "expired", "not_held"].includes(request.status);
   const start = sessionStart(request.confirmed_date, request.confirmed_time);
   const hasStarted = start !== null && start.getTime() <= now;
+  // Once it is over, joining makes no sense any more
+  const end = sessionEnd(request.confirmed_date, request.confirmed_time, request.confirmed_duration_minutes);
+  const hasEnded = isCompleted || (end !== null && end.getTime() <= now);
   const slot = formatSlot(request.confirmed_date, request.confirmed_time);
   const otherName = isMentorView ? "your student" : request.mentors?.full_name || "your mentor";
 
@@ -665,7 +668,12 @@ export const Chat: React.FC<ChatProps> = ({ id, setActiveTab }) => {
             )}
 
             {/* Meet Link Section */}
-            {isPaidOrFree && (
+            {isPaidOrFree && hasEnded && (
+              <button onClick={() => setShowReportModal(true)} className="flex items-center gap-1.5 self-end text-sm font-semibold text-on-surface-variant hover:text-red-500">
+                <AlertTriangle size={14} /> Report a problem
+              </button>
+            )}
+            {isPaidOrFree && !hasEnded && (
               <div className="bg-surface-container-high rounded-xl p-4 border border-fg/10">
                 {request.meet_link ? (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

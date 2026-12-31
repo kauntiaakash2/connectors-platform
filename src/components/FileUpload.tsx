@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, X, CheckCircle, FileText, Camera } from 'lucide-react';
+import { Upload, X, CheckCircle, FileText, ImagePlus } from 'lucide-react';
 import { uploadFile } from '../lib/storage';
 
 interface FileUploadProps {
@@ -7,7 +7,6 @@ interface FileUploadProps {
   helperText?: string;
   accept: string;
   maxSizeMB: number;
-  capture?: 'user' | 'environment';
   bucket: string;
   onUploadSuccess: (url: string) => void;
   error?: string;
@@ -29,13 +28,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   helperText,
   accept,
   maxSizeMB,
-  capture,
   bucket,
   onUploadSuccess,
   error,
   initialUrl,
   value
 }) => {
+  const photo = !accept.includes('pdf');
   const currentInitial = value || initialUrl || null;
   const [fileUrl, setFileUrl] = useState<string | null>(currentInitial);
   const [fileName, setFileName] = useState<string | null>(() => {
@@ -130,11 +129,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           {isUploading ? (
             <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
           ) : (
-            capture === 'user' ? <Camera className="mx-auto text-faint mb-2" size={32} /> : <Upload className="mx-auto text-faint mb-2" size={32} />
+            photo ? <ImagePlus className="mx-auto text-faint mb-2" size={32} /> : <Upload className="mx-auto text-faint mb-2" size={32} />
           )}
           
           <p className="text-sm font-semibold text-on-surface">
-            {isUploading ? 'Uploading...' : `Click to Upload`}
+            {isUploading ? 'Uploading...' : photo ? 'Choose a photo' : 'Click to Upload'}
           </p>
           {helperText && (
             <p className="text-xs text-faint mt-1">{helperText}</p>
@@ -144,7 +143,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             ref={fileInputRef}
             onChange={handleFileChange}
             accept={accept}
-            capture={capture}
             className="hidden"
           />
         </div>

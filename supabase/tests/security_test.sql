@@ -74,7 +74,9 @@ SELECT t.blocked('stranger reads booking','other','SELECT * FROM booking_request
 SELECT t.blocked('student marks own booking paid','student',$$UPDATE booking_requests SET payment_status='paid'$$);
 SELECT t.blocked('mentor skips to completed','paidmentor',$$UPDATE booking_requests SET status='completed'$$,'cannot go');
 SELECT t.blocked('message before acceptance','student',$$INSERT INTO chat_messages (booking_request_id,sender_id,message) VALUES ('20000000-0000-0000-0000-000000000001',auth.uid(),'hi')$$,'closed');
+SELECT t.is('14 days to answer',(SELECT expires_at > now()+interval '13 days' FROM booking_requests),true);
 SELECT t.allowed('mentor accepts','paidmentor',$$UPDATE booking_requests SET status='accepted'$$);
+SELECT t.is('14 days to agree on a time',(SELECT expires_at > now()+interval '13 days' FROM booking_requests),true);
 SELECT t.blocked('schedule in the past','paidmentor',$$UPDATE booking_requests SET status='time_confirmed',confirmed_date=current_date-1,confirmed_time='10:00'$$,'already passed');
 -- 5:29 hours ahead of UTC now is one minute ago in India
 SELECT t.blocked('past in IST though future in UTC','paidmentor',$$UPDATE booking_requests SET status='time_confirmed',confirmed_date=((now() at time zone 'utc')+interval '5h29m')::date,confirmed_time=((now() at time zone 'utc')+interval '5h29m')::time$$,'already passed');

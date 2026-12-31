@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, ExternalLink, Loader2, X } from "lucide-react";
 import { supabase } from "../../supabase";
+import { errorText } from "../../lib/compat";
 import { safeHttpsUrl } from "../../lib/links";
 import { formatDateTime, formatSlot } from "../../lib/schedule";
 import { KIND_LABEL, type ProposalKind } from "../ProposalForm";
@@ -23,7 +24,7 @@ export const AdminSubmissions: React.FC<{ onChange: () => void }> = ({ onChange 
     setLoading(true);
     const { data, error } = await supabase.from("mentor_submissions").select("*, mentor:mentors(full_name)")
       .eq("status", filter).order("created_at", { ascending: filter === "pending" }).limit(100);
-    if (error) setError(error.message);
+    if (error) setError(errorText(error));
     setItems(data || []);
     setLoading(false);
   }, [filter]);
@@ -34,7 +35,7 @@ export const AdminSubmissions: React.FC<{ onChange: () => void }> = ({ onChange 
     setError("");
     const { error } = await supabase.rpc("admin_review_submission", { p_id: id, p_approve: approve, p_note: note });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return setError(errorText(error));
     setRejecting(null);
     load();
     onChange();

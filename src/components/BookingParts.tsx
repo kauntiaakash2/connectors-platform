@@ -38,8 +38,8 @@ export const NextSteps: React.FC<{ steps: NextStep[]; onOpen: (bookingId: string
   );
 };
 
-export const isExpired = (request: any) =>
-  request.status === "expired" || (["pending", "accepted"].includes(request.status) && new Date() > new Date(request.expires_at));
+/** The database closes old requests. Until it does, a mentor can still answer them. */
+export const isExpired = (request: any) => request.status === "expired";
 
 const BADGES: Record<string, { label: string; tone: string; icon: typeof Clock }> = {
   expired: { label: "Expired", tone: "bg-red-500/10 text-red-500 border-red-500/20", icon: AlertCircle },

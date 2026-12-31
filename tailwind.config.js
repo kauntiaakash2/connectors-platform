@@ -14,23 +14,22 @@ export default {
     extend: {
       colors: {
         // Fixed colours, the same in both modes
-        "ink": "#0f1011",
-        "paper": "#f4f4f2",
+        "ink": "#0a1f17",
         // Everything below changes with light and dark mode; the values live in src/index.css
         "fg": token("fg"),
-        "primary": token("fg"),
-        "primary-container": token("fg"),
-        "primary-fixed": token("fg"),
-        "primary-fixed-dim": token("fg"),
-        "surface-tint": token("fg"),
+        "primary": token("brand"),
+        "primary-container": token("brand"),
+        "primary-fixed": token("brand"),
+        "primary-fixed-dim": token("brand"),
+        "surface-tint": token("brand"),
         "on-surface": token("fg"),
         "on-background": token("fg"),
         "on-secondary-container": token("fg"),
         "inverse-surface": token("fg"),
         "on-fg": token("on-fg"),
-        "on-primary": token("on-fg"),
-        "on-primary-container": token("on-fg"),
-        "on-primary-fixed": token("on-fg"),
+        "on-primary": token("on-brand"),
+        "on-primary-container": token("on-brand"),
+        "on-primary-fixed": token("on-brand"),
         "on-secondary": token("on-fg"),
         "on-tertiary": token("on-fg"),
         "on-tertiary-container": token("on-fg"),
@@ -64,7 +63,7 @@ export default {
         "error": token("error"),
         "on-error-container": token("error"),
         "error-container": token("error-container"),
-        // Older pages still name these hues; the brand has no accent colour
+        // Older pages still name these hues; the brand colour is green
         purple: colors.neutral,
         violet: colors.neutral,
         fuchsia: colors.neutral,
@@ -100,10 +99,11 @@ export default {
         "margin-desktop": "64px"
       },
       fontFamily: {
-        // The older pages ask for poppins and inter by name; the whole site now uses one typeface
-        sans: ["Switzer", "Helvetica Neue", "Arial", "sans-serif"],
-        poppins: ["Switzer", "Helvetica Neue", "Arial", "sans-serif"],
-        inter: ["Switzer", "Helvetica Neue", "Arial", "sans-serif"]
+        // The older pages ask for poppins and inter by name
+        sans: ["Inter", "Helvetica Neue", "Arial", "sans-serif"],
+        poppins: ["Inter", "Helvetica Neue", "Arial", "sans-serif"],
+        inter: ["Inter", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["Sora", "Inter", "Helvetica Neue", "Arial", "sans-serif"]
       }
     },
   },

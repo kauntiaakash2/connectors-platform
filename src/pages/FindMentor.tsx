@@ -276,7 +276,7 @@ const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
                     {isChecked && (
                       <svg
                         viewBox="0 0 12 12"
-                        className="w-2.5 h-2.5 text-fg"
+                        className="w-2.5 h-2.5 text-on-fg"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2.5"
@@ -913,19 +913,21 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                   return (
                     <label
                       key={topic}
-                      className="flex items-center gap-2.5 cursor-pointer group"
+                      className="relative flex items-center gap-2.5 cursor-pointer group"
                     >
+                      <input type="checkbox" checked={isChecked} className="peer sr-only"
+                        onChange={() => setSelectedExpertise((prev) => (isChecked ? prev.filter((t) => t !== topic) : [...prev, topic]))} />
                       <div
-                        className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                        className={`peer-focus-visible:ring-2 peer-focus-visible:ring-primary w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition-all ${
                           isChecked
                             ? "bg-primary border-primary"
-                            : "border-outline-variant/40 group-hover:border-primary/50"
+                            : "border-faint/70 group-hover:border-primary"
                         }`}
                       >
                         {isChecked && (
                           <svg
                             viewBox="0 0 12 12"
-                            className="w-2.5 h-2.5 text-fg"
+                            className="w-2.5 h-2.5 text-on-fg"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2.5"
@@ -940,13 +942,6 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                             ? "text-primary font-semibold"
                             : "text-on-surface-variant group-hover:text-on-surface"
                         }`}
-                        onClick={() => {
-                          setSelectedExpertise((prev) =>
-                            prev.includes(topic)
-                              ? prev.filter((t) => t !== topic)
-                              : [...prev, topic]
-                          );
-                        }}
                       >
                         {topic}
                       </span>
@@ -969,13 +964,15 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                     {PRICE_RANGES.map((range, idx) => (
                       <label
                         key={range.label}
-                        className="flex items-center gap-2.5 cursor-pointer group"
+                        className="relative flex items-center gap-2.5 cursor-pointer group"
                       >
+                        <input type="radio" name="price-range" checked={selectedPriceRange === idx} className="peer sr-only"
+                          onChange={() => setSelectedPriceRange(idx)} onClick={() => selectedPriceRange === idx && setSelectedPriceRange(null)} />
                         <div
-                          className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                          className={`peer-focus-visible:ring-2 peer-focus-visible:ring-primary w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
                             selectedPriceRange === idx
                               ? "border-primary"
-                              : "border-outline-variant/40 group-hover:border-primary/50"
+                              : "border-faint/70 group-hover:border-primary"
                           }`}
                         >
                           {selectedPriceRange === idx && (
@@ -988,11 +985,6 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                               ? "text-primary font-semibold"
                               : "text-on-surface-variant group-hover:text-on-surface"
                           }`}
-                          onClick={() =>
-                            setSelectedPriceRange(
-                              selectedPriceRange === idx ? null : idx
-                            )
-                          }
                         >
                           {range.label}
                         </span>
@@ -1086,13 +1078,15 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                 {RATING_OPTIONS.map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex items-center gap-2.5 cursor-pointer group"
+                    className="relative flex items-center gap-2.5 cursor-pointer group"
                   >
+                    <input type="radio" name="rating" checked={selectedRating === opt.value} className="peer sr-only"
+                      onChange={() => setSelectedRating(opt.value)} onClick={() => selectedRating === opt.value && setSelectedRating(null)} />
                     <div
-                      className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                      className={`peer-focus-visible:ring-2 peer-focus-visible:ring-primary w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
                         selectedRating === opt.value
                           ? "border-primary"
-                          : "border-outline-variant/40 group-hover:border-primary/50"
+                          : "border-faint/70 group-hover:border-primary"
                       }`}
                     >
                       {selectedRating === opt.value && (
@@ -1105,11 +1099,6 @@ const FindMentor: React.FC<FindMentorProps> = ({ setActiveTab }) => {
                           ? "text-primary font-semibold"
                           : "text-on-surface-variant group-hover:text-on-surface"
                       }`}
-                      onClick={() =>
-                        setSelectedRating(
-                          selectedRating === opt.value ? null : opt.value
-                        )
-                      }
                     >
                       {opt.label}
                       <div className="flex items-center gap-px ml-0.5">
